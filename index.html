@@ -11,7 +11,7 @@
 <meta property="og:description" content="New notices from IRD, OCR, NRB, ICAN, the Gazette and more, each with a plain-English summary and why it matters to an accountant.">
 <meta property="og:image" content="https://anjan-nz.github.io/nepal-updates/icons/icon-512.png">
 <meta name="twitter:card" content="summary">
-<meta name="theme-color" content="#07040f">
+<meta name="theme-color" content="#faf7f0">
 <meta name="referrer" content="no-referrer">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="manifest" href="manifest.webmanifest">
@@ -19,23 +19,147 @@
 <link rel="stylesheet" href="style.css">
 <script src="theme.js"></script>
 </head>
-<body>
+<body class="gz">
 <a class="skip" href="#list">Skip to updates</a>
-<div class="bg" aria-hidden="true"></div>
-<header class="top">
-  <div class="wrap bar">
-    <span class="brand">Nepal Updates</span>
-    <div class="bar-r">
-    <button class="aibtn" id="installBtn" type="button" hidden>Install</button>
-    <button class="aibtn" id="aiBtn" type="button" aria-haspopup="dialog">Ask AI<span id="aiDot" class="dot" hidden></span></button>
-    <div class="seg" id="theme" role="group" aria-label="Theme">
-      <button type="button" data-t="auto" title="Follow device">Auto</button><button type="button" data-t="light" title="Light">Light</button><button type="button" data-t="dark" title="Dark">Dark</button>
+
+<div class="mast-sentinel" aria-hidden="true"></div>
+<div class="mast-slot">
+  <header class="mast">
+    <div class="wrap">
+      <div class="mast-copy">
+        <h1 class="mast-name">Nepal Updates</h1>
+        <div class="mast-details">
+          <div>
+            <p class="mast-sub">Tax, law and audit notices from Nepal's official sources, with a plain-English summary of each</p>
+            <p class="edition" id="edition" aria-live="polite"></p>
+          </div>
+        </div>
+      </div>
+      <div class="mast-deadlines">
+        <div class="mast-due-card">
+          <div>
+            <section class="dues" id="dues" aria-labelledby="dues-title" hidden>
+              <h2 id="dues-title">Next due dates</h2>
+              <ul class="dues-list" id="dues-list"></ul>
+              <p class="dues-note">Within 25 days after month end. If the day is a public holiday, check IRD for any extension.</p>
+            </section>
+          </div>
+        </div>
+        <button type="button" class="dues-pill dues-mini" inert hidden></button>
+      </div>
+      <p class="dues-line" id="dues-line" hidden></p>
     </div>
+  </header>
+</div>
+
+<nav class="nbar" aria-label="Sections">
+  <div class="wrap nbar-in">
+    <div class="tabs" id="tabs" role="group" aria-label="Category"></div>
+    <div class="nbar-r">
+      <div class="seg" id="view" role="group" aria-label="View">
+        <button type="button" data-v="latest" class="on" aria-pressed="true">Latest</button><button type="button" data-v="saved" aria-pressed="false">Saved<span id="savedN"></span></button>
+      </div>
+      <nepali-theme-toggle class="ntt-bar" variant="button" size="sm" transition="none" aria-label="Light or dark theme"></nepali-theme-toggle>
+      <button type="button" class="icon" id="setBtn" aria-haspopup="dialog" aria-label="Settings" title="Settings (?)">⚙</button>
     </div>
   </div>
-</header>
+</nav>
 
-<dialog id="aiDlg" aria-labelledby="aiTitle">
+<main class="wrap page">
+  <div class="layout">
+    <aside class="side" id="side" aria-label="Feed controls"></aside>
+    <div class="feed">
+      <form class="composer" id="cmp" role="search">
+        <label class="sr" for="q">Search or ask about the notices</label>
+        <input id="q" type="search" placeholder="Search VAT, TDS, Companies Act… or ask a question" autocomplete="off" spellcheck="false" maxlength="400" enterkeyhint="search">
+        <div class="cmp-row">
+          <button type="button" class="chip-t on" id="ca" aria-pressed="true" title="Hide notices that are not relevant to accountants">For CAs</button>
+          <button type="button" class="chip-t" id="dBtn" aria-expanded="false" aria-controls="dPanel"><span id="dLbl">Any date</span> ▾</button>
+          <div class="seg sm" id="lang" role="group" aria-label="Title language">
+            <button type="button" data-l="np" class="on" aria-pressed="true" lang="ne">नेपाली</button><button type="button" data-l="en" aria-pressed="false">EN</button>
+          </div>
+          <button type="submit" class="ask-go" id="askGo" title="Ask AI about the notices listed below">Ask AI <span aria-hidden="true">↑</span></button>
+        </div>
+        <div class="dpanel" id="dPanel" hidden>
+          <div class="seg sm" id="cal" role="group" aria-label="Calendar">
+            <button type="button" data-c="ad" class="on" aria-pressed="true">AD</button><button type="button" data-c="bs" aria-pressed="false">BS</button>
+          </div>
+          <div class="dpre" id="dPre" role="group" aria-label="Quick ranges">
+            <button type="button" class="chip-t" data-p="7">Last 7 days</button><button type="button" class="chip-t" data-p="30">Last 30 days</button>
+          </div>
+          <span class="dgrp"><small>Date (or from)</small><span id="dFrom" class="pick"></span></span>
+          <span class="dgrp"><small>To (optional)</small><span id="dTo" class="pick"></span></span>
+          <p class="dhint">Pick one date to see that day only. Add a To date for a range.</p>
+        </div>
+      </form>
+      <div class="answer" id="ans" hidden>
+        <p class="ans-h"><b>AI answer</b> <span id="ansScope"></span></p>
+        <p class="ans-t" id="ansT" aria-live="polite"></p>
+        <div class="ans-btns"><button type="button" class="lk" id="ansApply" hidden></button><button type="button" class="lk" id="ansClose">Close</button></div>
+      </div>
+
+      <div class="chips" id="tags" role="group" aria-label="Tags"></div>
+      <div class="active" id="active" hidden></div>
+
+      <div class="listbar">
+        <p class="meta" id="meta" aria-live="polite"></p>
+        <div class="seg sm" id="dens" role="group" aria-label="Density">
+          <button type="button" data-d="comfy" class="on" aria-pressed="true">Full</button><button type="button" data-d="compact" aria-pressed="false">Compact</button>
+        </div>
+      </div>
+
+      <section id="list" aria-label="Notices"><div class="sk"></div><div class="sk"></div><div class="sk"></div></section>
+      <div class="morewrap"><button id="more" type="button" class="btn" hidden>Show more</button></div>
+
+      <footer class="foot">
+        <p><b>Disclaimer.</b> This page is made for educational purposes only. It is an independent, unofficial page. It is not owned, run or endorsed by any government office, regulator or body named here, and it does not own any of the notices listed. Every notice and document belongs to the office that issued it; this page only links to the official source.</p>
+        <p>Summaries, English titles, deadlines and "why it matters" notes are generated by AI and may be incomplete or wrong. Always read the official source before you rely on, quote or act on an item. This is general information, not legal, tax or professional advice.</p>
+        <p class="foot-status"><a id="sourceStatus" href="status.html">Source status<span>: which sites are being checked</span></a></p>
+      </footer>
+    </div>
+    <aside class="rail" id="rail" aria-label="Notice highlights"></aside>
+  </div>
+</main>
+
+<dialog id="nd" class="sheet" aria-labelledby="ndTitle">
+  <div class="sheet-in">
+    <div class="sheet-top"><span class="src" id="ndSrc"></span><button type="button" class="icon" id="ndClose" aria-label="Close">✕</button></div>
+    <h2 class="nd-title" id="ndTitle"></h2>
+    <p class="nd-other" id="ndOther" hidden></p>
+    <div class="nd-dl" id="ndDl" hidden></div>
+    <section class="nd-sec" id="ndSumS" hidden><h3>AI summary</h3><p id="ndSum"></p></section>
+    <section class="nd-sec" id="ndWhyS" hidden><h3>Why it matters</h3><p id="ndWhy"></p></section>
+    <section class="nd-sec" id="ndActsS" hidden><h3>Acts</h3><p id="ndActs"></p></section>
+    <div class="nd-tags" id="ndTags"></div>
+    <div class="nd-more" id="ndMore"></div>
+    <div class="nd-btns" id="ndBtns"></div>
+    <form class="composer mini" id="ndAsk">
+      <label class="sr" for="ndQ">Ask about this notice</label>
+      <div class="sugg" id="ndSugg"></div>
+      <div class="cmp-line"><input id="ndQ" type="text" maxlength="400" autocomplete="off" placeholder="Ask about this notice…"><button type="submit" class="ask-go">Ask <span aria-hidden="true">↑</span></button></div>
+      <p class="ans-t" id="ndAns" aria-live="polite" hidden></p>
+    </form>
+  </div>
+</dialog>
+
+<dialog id="setDlg" class="dlg-box" aria-labelledby="setTitle">
+  <div class="dlg">
+    <div class="sheet-top"><h2 id="setTitle">Settings</h2><button type="button" class="icon" id="setClose" aria-label="Close">✕</button></div>
+    <div class="set-row"><span>Theme</span>
+      <nepali-theme-toggle variant="segmented" size="sm" transition="none" label-system="Auto"></nepali-theme-toggle>
+    </div>
+    <div class="set-row"><span>AI key <small id="aiState"></small></span><button type="button" class="btn" id="aiBtn">Set up Ask AI</button></div>
+    <div class="set-row"><span>Unread markers</span><button type="button" class="btn" id="markAll">Mark all read</button></div>
+    <div class="set-row" id="installRow" hidden><span>Use it like an app</span><button type="button" class="btn" id="installBtn">Install</button></div>
+    <div class="set-row"><span>Sources</span><a class="btn" href="status.html">Source status</a></div>
+    <details class="keys"><summary>Keyboard shortcuts</summary>
+      <dl><dt>/</dt><dd>Search</dd><dt>j / k</dt><dd>Next / previous notice</dd><dt>Enter</dt><dd>Open notice</dd><dt>s</dt><dd>Save or unsave</dd><dt>Esc</dt><dd>Close</dd><dt>?</dt><dd>This panel</dd></dl>
+    </details>
+    <p class="dlg-note">Saved notices, read markers and settings stay in this browser only.</p>
+  </div>
+</dialog>
+
+<dialog id="aiDlg" class="dlg-box" aria-labelledby="aiTitle">
   <form method="dialog" class="dlg" id="aiForm">
     <h2 id="aiTitle">Ask AI about these posts</h2>
     <p class="dlg-note">Add your own AI key to ask questions about any post. The key stays in this browser and is sent only to the provider you pick. This site has no server and never sees it.</p>
@@ -62,79 +186,10 @@
   </form>
 </dialog>
 
-<main class="wrap">
-  <section class="hero">
-    <div class="hero-text">
-      <p class="label">Nepal · Tax · Law · Audit</p>
-      <h1>Nepal tax, law and audit updates</h1>
-      <p class="lede">New notices from IRD, OCR, NRB, ICAN, the Gazette and more, checked every few hours. Each one comes with a plain-English summary and a note on why it matters to an accountant.</p>
-      <p class="meta" id="meta" aria-live="polite"></p>
-    </div>
-    <a class="stats" id="stats" href="status.html" aria-label="Feed numbers; open source status" hidden>
-      <span class="stat"><b id="stNew">–</b><small>New in last 7 days</small></span>
-      <span class="stat"><b id="stKey">–</b><small>Key updates this week</small></span>
-      <span class="stat"><b id="stSrc">–</b><small>Official sources</small></span>
-      <span class="stat"><b id="stChk">–</b><small>Last check</small></span>
-    </a>
-  </section>
-
-  <div class="layout">
-  <aside class="controls" aria-label="Filters">
-    <div class="row">
-      <label class="search"><span class="sr">Search updates</span>
-        <input id="q" type="search" placeholder="Search VAT, TDS, Companies Act, IRD…" autocomplete="off" spellcheck="false" maxlength="80">
-      </label>
-      <div class="seg" id="lang" role="group" aria-label="Title language">
-        <button type="button" data-l="np" class="on" aria-pressed="true" lang="ne">नेपाली</button><button type="button" data-l="en" aria-pressed="false">EN</button>
-      </div>
-      <button class="sw on" id="ca" type="button" aria-pressed="true">For CAs<i></i></button>
-    </div>
-    <div class="tabs" id="tabs" role="tablist" aria-label="Category"></div>
-    <div class="chips" id="tags" aria-label="Tags"></div>
-    <a class="statuslink" href="status.html">Source status: which sites are being checked</a>
-  </aside>
-
-  <div class="feed">
-
-  <div class="tools">
-  <details class="askall" id="askAll">
-    <summary>Ask AI about the posts listed below</summary>
-    <form class="askrow" id="askAllForm">
-      <input id="askAllQ" type="text" maxlength="400" placeholder="e.g. Any VAT or TDS changes in these? / यीमध्ये कुन सूचना सहकारीसँग सम्बन्धित छन्?" autocomplete="off">
-      <button type="submit" class="btn primary">Ask</button>
-    </form>
-    <p class="ans" id="askAllAns" aria-live="polite" hidden></p>
-  </details>
-  <div class="aibar" id="aiBar" hidden><span id="aiBarTxt"></span><button type="button" class="dclr" id="aiBarClr">Clear AI filter</button></div>
-
-  <div class="datebox" id="dates">
-    <div class="dbar">
-      <button type="button" id="dBtn" class="dbtn" aria-expanded="false" aria-controls="dPanel"><b>Date</b><span id="dLbl">Any date</span><i aria-hidden="true"></i></button>
-      <button type="button" id="dClr" class="dclr" hidden>Clear</button>
-    </div>
-    <div class="dpanel" id="dPanel" hidden>
-      <div class="seg" id="cal" role="group" aria-label="Calendar">
-        <button type="button" data-c="ad" class="on" aria-pressed="true">AD</button><button type="button" data-c="bs" aria-pressed="false">BS</button>
-      </div>
-      <span class="dgrp"><small>Date (or from)</small><span id="dFrom" class="pick"></span></span>
-      <span class="dgrp"><small>To (optional)</small><span id="dTo" class="pick"></span></span>
-      <p class="dhint">Pick one date to see that day only. Add a To date for a range.</p>
-    </div>
-  </div>
-  </div>
-
-  <section id="list" aria-live="polite"><div class="sk"></div><div class="sk"></div><div class="sk"></div></section>
-  <div class="morewrap"><button id="more" type="button" hidden>Show more</button></div>
-  </div>
-  </div>
-
-  <footer class="foot">
-    <p><b>Disclaimer.</b> This page is made for educational purposes only. It is an independent, unofficial page. It is not owned, run or endorsed by any government office, regulator or body named here, and it does not own any of the notices listed. Every notice and document belongs to the office that issued it; this page only links to the official source.</p>
-    <p>Summaries, English titles and "why it matters" notes are generated by AI and may be incomplete or wrong. Always read the official source before you rely on, quote or act on an item. This is general information, not legal, tax or professional advice.</p>
-  </footer>
-</main>
+<div class="toast" id="toast" role="status" aria-live="polite" hidden><span id="toastT"></span><button type="button" class="lk" id="toastU" hidden>Undo</button></div>
 
 <noscript><p class="wrap noscript">This page needs JavaScript to show the update list.</p></noscript>
+<script type="module" src="vendor/nepali-theme-toggle.js"></script>
 <script src="app.js" defer></script>
 <script src="pwa.js" defer></script>
 </body>

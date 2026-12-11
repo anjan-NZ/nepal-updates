@@ -3,13 +3,13 @@
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () { /* no offline: fine */ }); });
   }
-  var ev = null, btn = document.getElementById('installBtn');
-  if (!btn) return;
-  window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); ev = e; btn.hidden = false; });
+  var ev = null, btn = document.getElementById('installBtn'), row = document.getElementById('installRow');
+  if (!btn || !row) return;
+  window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); ev = e; row.hidden = false; });
   btn.addEventListener('click', function () {
     if (!ev) return;
     ev.prompt();
-    ev.userChoice.then(function () { ev = null; btn.hidden = true; });
+    ev.userChoice.then(function () { ev = null; row.hidden = true; });
   });
-  window.addEventListener('appinstalled', function () { btn.hidden = true; });
+  window.addEventListener('appinstalled', function () { row.hidden = true; });
 })();
