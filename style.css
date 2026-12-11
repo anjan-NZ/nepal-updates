@@ -112,7 +112,7 @@ mark { background: var(--mark); color: inherit; border-radius: 2px; padding: 0 1
 .edition .lk { font-size: 12.5px; padding: 0; min-height: 0; }
 .edition b { color: var(--accent); font-weight: 600; }
 @media (width < 1100px) {
-  .mast-details, .mast-details > div, .mast-deadlines, .mast-due-card, .mast-due-card > div { display: contents; }
+  .mast-details, .mast-details > div, .mast-deadlines, .mast-dues, .mast-due-card, .mast-due-card > div { display: contents; }
 }
 
 [data-category-color] { --c: var(--accent); }
@@ -165,7 +165,22 @@ mark { background: var(--mark); color: inherit; border-radius: 2px; padding: 0 1
 .dues-pill.dues-soon { background: var(--accent); color: #fff; }
 .dues-mini { display: none; }
 .dues-note { color: var(--dim); font-size: 10.5px; line-height: 1.35; }
-.dues-line { margin-top: 5px; color: var(--dim); font-size: 12px; }
+.mast-meta:has(> :not([hidden])) { margin-top: 5px; }
+.dues-line { color: var(--dim); font-size: 12px; }
+.live-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1.35;
+  white-space: nowrap;
+}
+.live-pill::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
 
 /* section bar */
 .nbar { position: sticky; top: 0; z-index: 10; background: var(--surface); border-bottom: 1px solid var(--rule); padding-top: env(safe-area-inset-top); }
@@ -427,7 +442,25 @@ dialog { color: var(--ink); }
   .mast .edition { font-size: 13px; }
   .mast .edition .lk { font-size: inherit; }
   .mast .nbar-r { grid-area: 2 / 2; }
-  .mast-deadlines { grid-area: 2 / 3; position: relative; justify-self: end; width: min(100%, 420px); }
+  .mast-deadlines {
+    grid-area: 2 / 3;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 8px;
+    justify-self: end;
+    width: min(100%, 420px);
+  }
+  .mast-dues { position: relative; flex: 1; min-width: 0; }
+  .mast-deadlines .live-pill { flex: none; }
+  .mast:not(.is-compact) .mast-deadlines {
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 0;
+    min-width: 380px;
+  }
+  .mast:not(.is-compact) .mast-dues { width: 100%; }
+  .mast:not(.is-compact) .mast-deadlines .live-pill { margin-top: 8px; }
   .mast-details, .mast-due-card {
     display: grid;
     grid-template-rows: 1fr;
@@ -441,7 +474,8 @@ dialog { color: var(--ink); }
     visibility: hidden;
     transition-delay: 0s, 0s, 0s, 200ms;
   }
-  .dues { display: block; min-width: 0; }
+  .dues { display: block; }
+  .mast.is-compact .dues { min-width: 0; }
   .dues-mini {
     display: inline-block;
     position: absolute;
@@ -459,7 +493,7 @@ dialog { color: var(--ink); }
     visibility: visible;
     transition-delay: 0s;
   }
-  .dues-line, .nbar { display: none; }
+  .mast-meta, .nbar { display: none; }
   .layout { display: grid; grid-template-columns: 280px minmax(0, 820px); grid-template-rows: repeat(7, auto); column-gap: 40px; justify-content: center; align-items: start; }
   /* The first day heading shares a row above all three columns' cards. */
   .feed > * { grid-column: 2; min-width: 0; }

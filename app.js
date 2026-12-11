@@ -37,6 +37,7 @@
   var mastSlot = mast.parentNode, mastSentinel = document.querySelector('.mast-sentinel');
   var mastName = mast.querySelector('.mast-name'), mastDetails = mast.querySelector('.mast-details');
   var mastDeadlines = mast.querySelector('.mast-deadlines'), duesMini = mast.querySelector('.dues-mini');
+  var livePill = $('live-pill'), mastMeta = livePill.parentNode;
   var navControls = nav.querySelector('.nbar-r'), navRow = navControls.parentNode;
   var search = $('q'), searchPlaceholder = search.placeholder;
   var sideControls = ['cmp', 'tabs', 'tags', 'dens', 'sourceStatus'].map(function (id) {
@@ -89,10 +90,12 @@
     if (desktop.matches) {
       mastName.tabIndex = -1;
       mastGrid.insertBefore(navControls, mastDeadlines);
+      mastDeadlines.appendChild(livePill);
       collapseHeader.observe(mastSentinel);
       expandHeader.observe(mastSentinel);
     } else {
       if (navControls.parentNode !== navRow) navRow.appendChild(navControls);
+      if (livePill.parentNode !== mastMeta) mastMeta.appendChild(livePill);
       collapseHeader.disconnect();
       expandHeader.disconnect();
       setCompactHeader(false);
@@ -1338,6 +1341,60 @@
     }
   });
 
+  var LIVE_URL = 'wss://nepal-updates-live.anjan-general-acc.workers.dev/ws';
+  function live() {
+    if (typeof WebSocket === 'undefined') return;
+    var socket, retryTimer, hiddenTimer, failures = 0;
+
+    function retry() {
+      livePill.hidden = true;
+      failures++;
+      if (failures >= 8) return;
+      retryTimer = setTimeout(function () {
+        retryTimer = null;
+        connect();
+      }, Math.min(5000 * Math.pow(2, failures - 1), 120000));
+    }
+
+    function connect() {
+      if (socket || retryTimer || document.hidden || failures >= 8) return;
+      var ws;
+      try { ws = new WebSocket(LIVE_URL); } catch (e) { retry(); return; }
+      socket = ws;
+      ws.addEventListener('message', function (e) {
+        if (socket !== ws || typeof e.data !== 'string') return;
+        var data;
+        try { data = JSON.parse(e.data); } catch (err) { return; }
+        if (!data || !Number.isInteger(data.n) || data.n < 0 || data.n > 100000 || Object.keys(data).length !== 1) return;
+        failures = 0;
+        livePill.textContent = data.n >= 2 ? data.n + ' reading now' : '';
+        livePill.hidden = data.n < 2;
+      });
+      ws.addEventListener('error', function () {
+        if (socket === ws) livePill.hidden = true;
+      });
+      ws.addEventListener('close', function () {
+        if (socket !== ws) return;
+        socket = null;
+        retry();
+      });
+    }
+
+    document.addEventListener('visibilitychange', function () {
+      clearTimeout(hiddenTimer);
+      if (!document.hidden) { connect(); return; }
+      hiddenTimer = setTimeout(function () {
+        clearTimeout(retryTimer);
+        retryTimer = null;
+        var ws = socket;
+        socket = null;
+        livePill.hidden = true;
+        if (ws) ws.close();
+      }, 60000);
+    });
+    connect();
+  }
+
   // ---- load ----
   drawEdition();
   drawDues();
@@ -1357,6 +1414,7 @@
       apply();
       drawRail();
       openFromHash(first);
+      live();
     })
     .catch(function () {
       $('list').textContent = '';
